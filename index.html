@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8f3">
+  <meta name="description" content="Um cantinho para guardar nossos momentos favoritos.">
+  <title>Nosso Cantinho</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="media/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="memorias.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="radio.js" defer></script>
+  <script src="appearance.js" defer></script>
+</head>
+<body>
+  <header class="top" id="inicio">
+    <div class="wrap top-inner">
+      <a class="brand" href="#inicio"><span><i data-icon="heart"></i></span> Nosso Cantinho</a>
+      <nav aria-label="Navegação principal">
+        <a href="#memorias">Memórias</a><a href="#radio">Rádio</a><a href="#jogos">Joguinhos</a>
+      </nav>
+      <button id="install" class="button outline"><i data-icon="download"></i> <span>Instalar app</span></button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="utility-row">
+      <button id="appearance" class="button outline" type="button" aria-label="Aparência" aria-haspopup="dialog"><i data-icon="palette"></i><span>Aparência</span></button>
+      <section id="radio" class="radio-dock" aria-label="Rádio romântica">
+      <div class="radio-bar">
+        <button id="radio-details" class="radio-info" type="button" aria-controls="radio-panel" aria-expanded="false">
+          <span class="radio-icon"><i data-icon="radio"></i></span>
+          <span class="radio-meta"><span>Rádio do amor</span><strong id="radio-track" aria-live="polite">obvious · Ariana Grande</strong></span>
+        </button>
+        <button id="radio-toggle" class="icon-button radio-play" type="button" aria-label="Tocar rádio"><i data-icon="play"></i></button>
+        <button id="radio-next" class="icon-button radio-next" type="button" aria-label="Próxima faixa"><i data-icon="next"></i></button>
+      </div>
+      <div id="radio-panel" class="radio-panel" hidden>
+        <div class="radio-panel-head">
+          <a id="radio-source" href="https://www.youtube.com/watch?v=9Sldg-8dVGU" target="_blank" rel="noopener noreferrer">Ouvir no YouTube</a>
+          <button id="radio-close" class="icon-button" type="button" aria-label="Fechar rádio"><i data-icon="close"></i></button>
+        </div>
+        <div id="radio-frame" class="radio-frame"></div>
+        <p id="radio-status" role="status"></p>
+        <div id="radio-queue" class="radio-queue" aria-label="Faixas da rádio"></div>
+      </div>
+      </section>
+    </div>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="classic-mark"><i data-icon="heart"></i></span><span class="moonlight-mark"><i data-icon="moon"></i></span> FEITO COM AMOR</span>
+        <h1 id="hero-title">Meu lugar favorito<br> <em>é com você.</em></h1>
+        <p>Um cantinho só nosso, pra guardar os momentos que fazem meu coração sorrir e tudo de bonito que ainda vamos viver.</p>
+        <a class="button primary" href="#memorias"><i data-icon="heart"></i> Ver nossas memórias</a>
+      </div>
+      <figure class="hero-photo">
+        <img id="cover" src="media/nosso-olhar.jpg" alt="Nós dois sorrindo um para o outro à noite" fetchpriority="high">
+        <figcaption><span>Pra guardar no coração</span><b><i data-icon="heart"></i></b></figcaption>
+      </figure>
+      <span class="sparkle"><i data-icon="sparkles"></i></span>
+      <span class="moonlight-mark moonlight-decoration"><i data-icon="moon"></i></span>
+    </section>
+
+    <section class="section" id="memorias" aria-labelledby="memory-title">
+      <div class="section-head">
+        <div><span class="eyebrow"><i data-icon="camera"></i> NOSSO ÁLBUM</span><h2 id="memory-title">Nossas memórias</h2><p>Pequenos momentos que merecem ser lembrados.</p></div>
+        <button class="button outline" data-upload="foto"><i data-icon="plus"></i> Adicionar fotos</button>
+      </div>
+      <div id="photo-carousel" class="media-carousel" role="group" aria-label="Carrossel de fotos">
+        <button id="photo-slide" class="photo-card" type="button" aria-label="Ampliar foto">
+          <img id="photo-image" alt="" draggable="false">
+          <span id="photo-caption"></span>
+        </button>
+        <div class="carousel-controls" id="photo-controls">
+          <button id="photo-prev" class="icon-button" type="button" aria-label="Foto anterior"><i data-icon="chevronLeft"></i></button>
+          <span id="photo-position" aria-live="off"></span>
+          <button id="photo-next" class="icon-button" type="button" aria-label="Próxima foto"><i data-icon="chevronRight"></i></button>
+          <button id="photo-playback" class="icon-button" type="button" aria-label="Pausar carrossel" hidden></button>
+        </div>
+      </div>
+      <div class="section-head video-head">
+        <div><h3>Nosso filme</h3><p>Pra dar play e viver tudo de novo.</p></div>
+        <button class="button outline" data-upload="video"><i data-icon="plus"></i> Adicionar vídeos</button>
+      </div>
+      <div id="video-carousel" class="media-carousel" role="group" aria-label="Carrossel de vídeos">
+        <div id="video-slide" class="video-card">
+          <video id="video-player" controls playsinline preload="none"></video>
+          <p id="video-caption"></p>
+        </div>
+        <div class="carousel-controls" id="video-controls">
+          <button id="video-prev" class="icon-button" type="button" aria-label="Vídeo anterior"><i data-icon="chevronLeft"></i></button>
+          <span id="video-position" aria-live="off"></span>
+          <button id="video-next" class="icon-button" type="button" aria-label="Próximo vídeo"><i data-icon="chevronRight"></i></button>
+          <button id="video-playback" class="icon-button" type="button" aria-label="Pausar carrossel" hidden></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="jogos" aria-labelledby="games-title">
+      <div class="section-head"><div><span class="eyebrow"><i data-icon="game"></i> UM TEMPO JUNTOS</span><h2 id="games-title">Vamos brincar?</h2></div></div>
+      <div class="game-grid">
+        <article class="game-card"><span class="tile-icon"><i data-icon="heart"></i></span><h3>Par perfeito</h3><p>Vire as cartas e encontre os seis pares.</p><button class="button primary" id="memory-start">Jogar memória</button></article>
+        <article class="game-card"><span class="tile-icon"><i data-icon="sparkles"></i></span><h3>Corações fugitivos</h3><p>Toque nos corações antes que o tempo acabe.</p><button class="button primary" id="catch-start">Pegar corações</button></article>
+        <article class="game-card"><span class="tile-icon"><i data-icon="camera"></i></span><h3>Quem lembra?</h3><p>Revezem para adivinhar as legendas das fotos de vocês.</p><button class="button primary" id="quiz-start">Jogar a dois</button></article>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="wrap foot"><a class="brand" href="#inicio"><span><i data-icon="heart"></i></span> Nosso Cantinho</a><p>Feito com carinho, pra você.</p><button id="secret" class="icon-button secret" aria-label="Abrir uma cartinha"><i data-icon="mail"></i></button></div></footer>
+  <dialog id="modal" aria-labelledby="modal-title"><div class="modal-shell"><form method="dialog"><button class="icon-button close" aria-label="Fechar"><i data-icon="close"></i></button></form><div id="modal-content"></div></div></dialog>
+  <input type="file" id="file-input" multiple hidden>
+  <div id="notice" role="status" class="notice" hidden></div>
+</body>
+</html>
