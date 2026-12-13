@@ -19,7 +19,7 @@
   let ready = false;
   let loading = false;
   let wantsPlayback = false;
-  let usingSpotify = false;
+  let usingSpotify = window.matchMedia('(max-width: 650px), (hover: none) and (pointer: coarse)').matches;
 
   const buttons = tracks.map((track, position) => {
     const button = document.createElement('button');
@@ -215,4 +215,5 @@
   };
   byId('radio-next').onclick = () => select((index + 1) % tracks.length);
   updateTrack();
+  if (usingSpotify) showPlaying(false);
 })();
