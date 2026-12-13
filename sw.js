@@ -1,4 +1,4 @@
-const cacheName = 'nosso-cantinho-v17';
+const cacheName = 'nosso-cantinho-v18';
 const shell = [
   './', './index.html', './style.css', './app.js', './radio.js', './memorias.js', './manifest.webmanifest',
   './appearance.js', './favicon.svg', './media/icon-192.png', './media/icon-512.png',

@@ -233,11 +233,27 @@ const renderMedia = {
 
 const fileInput = byId('file-input');
 const uploadButtons = [...document.querySelectorAll('[data-upload]')];
+const albumAccount = byId('album-account');
+const albumStatus = byId('album-status');
 let uploadKind;
+let mediaMode;
+let albumSignedIn = false;
 uploadButtons.forEach(button => {
   button.onclick = () => {
     if (location.protocol === 'file:') {
       notify('Abra o site pelo servidor do Cantinho para enviar arquivos.');
+      return;
+    }
+    if (mediaMode === 'pending') {
+      notify('O armazenamento do álbum ainda precisa ser conectado.');
+      return;
+    }
+    if (!mediaMode) {
+      notify('O álbum está carregando ou sem conexão. Atualize a página para tentar de novo.');
+      return;
+    }
+    if (mediaMode === 'drive' && !albumSignedIn) {
+      location.assign('api/album/login');
       return;
     }
     uploadKind = button.dataset.upload;
@@ -245,6 +261,55 @@ uploadButtons.forEach(button => {
     fileInput.click();
   };
 });
+
+async function albumRequest(path, options) {
+  const response = await fetch(path, { cache: 'no-store', ...options });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || 'Não foi possível acessar o álbum.');
+  return result;
+}
+
+async function loadDriveMedia() {
+  const stored = await albumRequest('api/album/media');
+  for (const kind of Object.keys(mediaGroups)) addServerMedia(kind, stored[kind]);
+}
+
+async function sendToDrive(file, kind) {
+  const { url, mime } = await albumRequest('api/album/upload', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: file.name, size: file.size, kind }),
+  });
+  let offset = 0;
+  let retries = 0;
+  const chunkSize = 8 * 1024 * 1024;
+  while (offset < file.size) {
+    const end = Math.min(offset + chunkSize, file.size);
+    let response = await fetch(url, {
+      method: 'PUT',
+      headers: { 'Content-Type': mime, 'Content-Range': `bytes ${offset}-${end - 1}/${file.size}` },
+      body: file.slice(offset, end),
+    }).catch(() => null);
+    if (!response || response.status >= 500) {
+      if (++retries > 3) break;
+      await new Promise(resolve => setTimeout(resolve, 500 * 2 ** retries));
+      response = await fetch(url, {
+        method: 'PUT',
+        headers: { 'Content-Range': `bytes */${file.size}` },
+        body: new Blob(),
+      }).catch(() => null);
+      if (!response || response.status >= 500) continue;
+    }
+    if (response.ok) return;
+    if (response.status !== 308) break;
+    const range = /^bytes=0-(\d+)$/.exec(response.headers.get('Range') || '');
+    const nextOffset = range ? Number(range[1]) + 1 : 0;
+    if (nextOffset > offset) retries = 0;
+    else if (++retries > 3) break;
+    offset = nextOffset;
+  }
+  throw new Error(`Não foi possível enviar “${file.name}”.`);
+}
 
 function addServerMedia(kind, items) {
   if (!items.length) return;
@@ -259,12 +324,23 @@ fileInput.onchange = async () => {
   const files = [...fileInput.files];
   fileInput.value = '';
   if (!files.length) return;
-  const form = new FormData();
-  form.set('kind', kind);
-  files.forEach(file => form.append('files', file));
   uploadButtons.forEach(button => { button.disabled = true; });
+  albumAccount.disabled = true;
   notify('Enviando arquivos para o Cantinho…');
+  let finished = 0;
   try {
+    if (mediaMode === 'drive') {
+      for (const file of files) {
+        await sendToDrive(file, kind);
+        finished++;
+      }
+      await loadDriveMedia();
+      notify('Arquivos salvos no álbum do Google Drive.');
+      return;
+    }
+    const form = new FormData();
+    form.set('kind', kind);
+    files.forEach(file => form.append('files', file));
     const response = await fetch('api/media', { method: 'POST', body: form });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !Array.isArray(result.items)) {
@@ -274,22 +350,60 @@ fileInput.onchange = async () => {
     await initialMedia;
     addServerMedia(kind, result.items);
     notify('Arquivos salvos no site.');
-  } catch {
-    notify('A conexão com o servidor falhou. Confira o álbum antes de reenviar.');
+  } catch (error) {
+    if (mediaMode === 'drive') {
+      if (finished) await loadDriveMedia().catch(() => {});
+      notify(finished === files.length
+        ? 'Arquivos enviados. Atualize a página para ver o álbum.'
+        : `${finished ? `${finished} arquivo(s) enviado(s). ` : ''}${error.message}`);
+    } else {
+      notify('A conexão com o servidor falhou. Confira o álbum antes de reenviar.');
+    }
   } finally {
     uploadButtons.forEach(button => { button.disabled = false; });
+    albumAccount.disabled = false;
   }
 };
 
 for (const kind of Object.keys(mediaGroups)) renderMedia[kind]();
 const initialMedia = location.protocol !== 'file:'
-  ? fetch('api/media', { cache: 'no-store', signal: AbortSignal.timeout(8000) }).then(async response => {
-      if (!response.ok) return;
-      const stored = await response.json();
+  ? (async () => {
+      const { mode } = await albumRequest('api/media-mode');
+      mediaMode = mode;
+      if (mode === 'drive') {
+        const status = await albumRequest('api/album/status');
+        albumSignedIn = status.signedIn;
+        albumAccount.hidden = false;
+        albumAccount.textContent = albumSignedIn ? 'Sair do álbum' : 'Entrar com Google';
+        albumAccount.onclick = async () => {
+          if (!albumSignedIn) {
+            location.assign('api/album/login');
+            return;
+          }
+          try {
+            await albumRequest('api/album/logout', { method: 'POST' });
+            location.reload();
+          } catch (error) {
+            notify(error.message);
+          }
+        };
+        const loginError = new URLSearchParams(location.search).get('album');
+        if (loginError) {
+          albumStatus.textContent = loginError === 'conta'
+            ? 'Esta conta Google não tem acesso ao álbum.'
+            : 'O login foi interrompido. Tente novamente.';
+        }
+        if (albumSignedIn) await loadDriveMedia();
+        return;
+      }
+      if (mode !== 'local') return;
+      const stored = await albumRequest('api/media');
       for (const kind of Object.keys(mediaGroups)) {
         if (Array.isArray(stored[kind])) addServerMedia(kind, stored[kind]);
       }
-    }).catch(() => {})
+    })().catch(error => {
+      if (mediaMode === 'drive') albumStatus.textContent = error.message;
+    })
   : Promise.resolve();
 
 function shuffle(items) {

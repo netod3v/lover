@@ -7,6 +7,7 @@ from uuid import uuid4
 
 from flask import Flask, jsonify, request, send_from_directory, url_for
 from werkzeug.exceptions import RequestEntityTooLarge
+from drive_album import register as register_drive_album
 
 
 ROOT = Path(__file__).resolve().parent
@@ -20,6 +21,16 @@ SITE_FILES = {
 
 app = Flask(__name__, static_folder=None)
 app.config.update(MAX_CONTENT_LENGTH=MAX_UPLOAD)
+DRIVE_ENABLED = register_drive_album(app)
+
+
+@app.get("/api/media-mode")
+def media_mode():
+    if DRIVE_ENABLED:
+        return jsonify(mode="drive")
+    if os.environ.get("VERCEL") or os.environ.get("CANTINHO_DRIVE_FOLDER_ID"):
+        return jsonify(mode="pending")
+    return jsonify(mode="local")
 
 
 @app.get("/")
@@ -81,6 +92,8 @@ def list_media():
 
 @app.post("/api/media")
 def upload_media():
+    if DRIVE_ENABLED or os.environ.get("VERCEL") or os.environ.get("CANTINHO_DRIVE_FOLDER_ID"):
+        return jsonify(error="O envio online usa o álbum do Google Drive."), 503
     origin = request.headers.get("Origin")
     if request.headers.get("Sec-Fetch-Site") == "cross-site" or (origin and origin != request.host_url.rstrip("/") and request.headers.get("Sec-Fetch-Site") != "same-origin"):
         return jsonify(error="Envie os arquivos pela página do cantinho."), 403
