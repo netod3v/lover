@@ -1,9 +1,10 @@
-const cacheName = 'nosso-cantinho-v21';
+const cacheName = 'nosso-cantinho-v22';
 const shell = [
   './', './index.html', './style.css', './app.js', './radio.js', './memorias.js', './manifest.webmanifest',
   './appearance.js', './favicon.svg', './media/icon-192.png', './media/icon-512.png',
 ];
 const media = [
+  './media/ariana-retrato.jpg', './media/ariana-show.jpg',
   './media/nosso-olhar.jpg', './media/lado-a-lado.jpg', './media/ceu-azul.jpg',
   './media/fim-de-tarde.jpg', './media/beijo-no-rosto.jpg', './media/risadas.jpg',
   './media/ceu-dourado.jpg',
