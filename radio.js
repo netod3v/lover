@@ -57,8 +57,8 @@
   }
 
   function closePanel() {
-    pause();
-    if (usingSpotify) frame.replaceChildren();
+    if (!usingSpotify) pause();
+    panel.inert = true;
     panel.hidden = true;
     details.setAttribute('aria-expanded', 'false');
   }
@@ -95,6 +95,7 @@
     iframe.title = `${track.name} · ${track.artist} no Spotify`;
     iframe.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
     frame.replaceChildren(iframe);
+    panel.classList.add('radio-panel--spotify');
     status.textContent = 'Toque no play do Spotify. Se o player mostrar uma prévia, use o link acima para ouvir a faixa completa.';
   }
 
@@ -113,6 +114,7 @@
   }
 
   function openPanel() {
+    panel.inert = false;
     panel.hidden = false;
     details.setAttribute('aria-expanded', 'true');
     if (usingSpotify) {

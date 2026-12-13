@@ -46,6 +46,7 @@ nav a:hover{color:var(--rose)}
 .radio-bar .radio-play:hover{background:var(--accent-hover)}
 .radio-play svg,.radio-next svg{fill:currentColor}
 .radio-panel{position:absolute;top:calc(100% + 8px);right:0;width:min(410px,calc(100vw - 42px));padding:12px;border:1px solid var(--line-strong);border-radius:17px;background:var(--paper);box-shadow:0 14px 45px #35212441}
+.radio-panel--spotify[hidden]{display:block!important;clip-path:inset(50%);pointer-events:none}
 .radio-panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
 .radio-panel-head a{color:var(--rose);text-decoration:underline;text-underline-offset:3px;font-size:.88rem;font-weight:700}
 .radio-frame iframe{display:block;width:100%;height:max(200px, min(55vw,216px));border:0}
